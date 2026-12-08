@@ -442,3 +442,29 @@ test('a failing configuration load (late or immediate) is handled without leakin
   }
   assert.equal(unhandled.length, 0);
 });
+
+test('the real Netlify Blobs path loads the configuration in this function style (connectLambda)', async () => {
+  // Uses the actual @netlify/blobs client with a Lambda-style event, as on Netlify,
+  // and a stubbed network in place of the Blobs service.
+  const realFetch = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url, init = {}) => {
+    seen.push(String(url));
+    return new Response(JSON.stringify(H.config()), { status: 200 });
+  };
+  try {
+    cfgMod._resetCache();
+    const event = {
+      httpMethod: 'POST',
+      headers: { 'x-nf-deploy-id': 'fictional-deploy', 'x-nf-site-id': 'fictional-site' },
+      blobs: Buffer.from(JSON.stringify({ url: 'https://blobs.example.test', token: 'fictional-token' })).toString('base64'),
+    };
+    const res = await cfgMod.loadOutreachConfig({}, event);
+    assert.equal(res.error, undefined, `loader returned ${res.error}`);
+    assert.ok(res.config && res.config.gifts.length === 4);
+    assert.ok(seen.length >= 1 && seen.every((u) => u.startsWith('https://blobs.example.test/')));
+    assert.ok(seen.some((u) => u.includes('vendor-outreach') && u.includes('config.json')));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
