@@ -66,8 +66,10 @@ function validateConfig(c) {
   if (!isStr(w.system, 30000)) err('writing.system');
   if (!Array.isArray(w.bannedPhrases) || !w.bannedPhrases.every((p) => isStr(p, 100))) err('writing.bannedPhrases');
   const wt = w.wordTargets || {};
-  for (const k of ['intro', 'followup']) {
+  // intro and followup are required; mockup and ordering optionally override followup.
+  for (const k of ['intro', 'followup', 'mockup', 'ordering']) {
     const r = wt[k];
+    if (r == null && (k === 'mockup' || k === 'ordering')) continue;
     if (!Array.isArray(r) || r.length !== 2 || !r.every(Number.isInteger) || r[0] < 1 || r[0] > r[1] || r[1] > 400) err(`writing.wordTargets.${k}`);
   }
 
@@ -227,6 +229,12 @@ function processingFor(config, gift, customizationIds) {
   return (needs && gift.processingWithApproval) || gift.processing || null;
 }
 
+// Word target [min, max] for one stage, excluding the signature.
+function wordTarget(config, stage) {
+  const wt = config.writing.wordTargets;
+  return stage === 'intro' ? wt.intro : wt[stage] || wt.followup;
+}
+
 function orderUrlFor(gift, orderType) {
   const o = gift.orderUrl;
   if (!o) return null;
@@ -238,7 +246,7 @@ function productUrl(config, gift) {
 }
 
 module.exports = {
-  validateConfig, loadOutreachConfig, CONFIG_ERRORS, linkOk, storeHosts, productUrl, orderUrlFor, processingFor,
+  validateConfig, loadOutreachConfig, CONFIG_ERRORS, linkOk, storeHosts, productUrl, orderUrlFor, processingFor, wordTarget,
   ORDER_TYPES, STAGES, CUSTOMIZATIONS, DELIVERY, isDate,
   _resetCache: () => { cache = null; },
 };

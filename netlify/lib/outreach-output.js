@@ -2,6 +2,7 @@
 // it is returned. Shape problems reject the response; content problems become
 // per-email warnings the sender sees on the draft.
 const { giftFacts } = require('./outreach-view');
+const { wordTarget } = require('./outreach-config');
 
 const MAX_SUBJECT = 150;
 const MAX_BODY = 4000;
@@ -42,7 +43,7 @@ function checkEmail(e, ctx) {
   const lower = body.toLowerCase();
 
   const wc = words(body);
-  const [lo, hi] = stage === 'intro' ? config.writing.wordTargets.intro : config.writing.wordTargets.followup;
+  const [lo, hi] = wordTarget(config, stage);
   if (wc < Math.floor(lo * 0.8) || wc > Math.ceil(hi * 1.2)) warnings.push(`Length is ${wc} words (target ${lo}-${hi}).`);
 
   for (const p of config.writing.bannedPhrases) {
