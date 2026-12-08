@@ -182,7 +182,10 @@ async function readRaw(env, event, deps) {
   if (deps.readBlob) return deps.readBlob();
   const blobs = require('@netlify/blobs');
   if (event && event.blobs && blobs.connectLambda) blobs.connectLambda(event);
-  const store = blobs.getStore({ name: env.OUTREACH_CONFIG_STORE || 'vendor-outreach', consistency: 'strong' });
+  // Default (eventual) consistency: in this function style, connectLambda does not
+  // provide the endpoint that strong reads need, so a strong read always fails.
+  // A configuration update reaches the functions within about a minute.
+  const store = blobs.getStore({ name: env.OUTREACH_CONFIG_STORE || 'vendor-outreach' });
   return store.get(env.OUTREACH_CONFIG_KEY || 'config.json', { type: 'text' });
 }
 
