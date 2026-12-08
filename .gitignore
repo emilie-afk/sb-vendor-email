@@ -5,3 +5,6 @@ node_modules/
 style-guide.json
 guide.value
 private/
+outreach-config.json
+*.private.*
+/screenshots/

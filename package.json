@@ -3,5 +3,11 @@
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.2.0"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1"
   }
 }

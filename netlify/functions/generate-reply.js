@@ -1,18 +1,9 @@
 // The writing guide is private configuration (VENDOR_REPLY_GUIDE); see netlify/lib/style-guide.js.
-const crypto = require('crypto');
 const { loadGuide, buildMessages } = require('../lib/style-guide');
+const { safeEqual, NO_STORE } = require('../lib/http');
 
 const MAX_EMAIL = 20000;
 const MAX_NOTES = 4000;
-
-// Constant-time comparison (hash first so lengths don't leak).
-function safeEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string') return false;
-  return crypto.timingSafeEqual(
-    crypto.createHash('sha256').update(a).digest(),
-    crypto.createHash('sha256').update(b).digest()
-  );
-}
 
 // Vendor correspondence is never logged, stored or returned except as the drafted reply.
 function createHandler(deps = {}) {
@@ -20,7 +11,7 @@ function createHandler(deps = {}) {
   const fetchImpl = deps.fetch || fetch;
   return async (event) => {
   if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, body: 'Method Not Allowed' };
+    return { statusCode: 405, headers: { 'Cache-Control': 'no-store' }, body: 'Method Not Allowed' };
   }
 
   let body;
@@ -29,7 +20,7 @@ function createHandler(deps = {}) {
   } catch {
     return {
       statusCode: 400,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...NO_STORE },
       body: JSON.stringify({ error: 'Invalid request' }),
     };
   }
@@ -41,7 +32,7 @@ function createHandler(deps = {}) {
   if (!env.TOOL_PASSWORD || !password || !safeEqual(String(password), env.TOOL_PASSWORD)) {
     return {
       statusCode: 401,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...NO_STORE },
       body: JSON.stringify({ error: 'Incorrect password' }),
     };
   }
@@ -50,7 +41,7 @@ function createHandler(deps = {}) {
   if (authOnly) {
     return {
       statusCode: 200,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...NO_STORE },
       body: JSON.stringify({ ok: true }),
     };
   }
@@ -60,7 +51,7 @@ function createHandler(deps = {}) {
   if (!guide) {
     return {
       statusCode: 503,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...NO_STORE },
       body: JSON.stringify({ error: 'Style guide is not configured on the server. Ask an admin to set it up.' }),
     };
   }
@@ -68,21 +59,21 @@ function createHandler(deps = {}) {
   if (typeof email !== 'string' || !email.trim()) {
     return {
       statusCode: 400,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...NO_STORE },
       body: JSON.stringify({ error: 'Email content is required' }),
     };
   }
   if (email.length > MAX_EMAIL || (notes != null && (typeof notes !== 'string' || notes.length > MAX_NOTES))) {
     return {
       statusCode: 400,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...NO_STORE },
       body: JSON.stringify({ error: 'Email or notes too long' }),
     };
   }
   if (!env.ANTHROPIC_API_KEY) {
     return {
       statusCode: 500,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...NO_STORE },
       body: JSON.stringify({ error: 'Server not configured' }),
     };
   }
@@ -110,7 +101,7 @@ function createHandler(deps = {}) {
       console.error('Anthropic API error status', response.status);
       return {
         statusCode: 502,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...NO_STORE },
         body: JSON.stringify({ error: 'Failed to generate reply. Try again.' }),
       };
     }
@@ -120,14 +111,14 @@ function createHandler(deps = {}) {
 
     return {
       statusCode: 200,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...NO_STORE },
       body: JSON.stringify({ reply }),
     };
   } catch (err) {
     console.error('generate-reply failed:', (err && err.name) || 'Error');
     return {
       statusCode: 500,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...NO_STORE },
       body: JSON.stringify({ error: 'Something went wrong. Try again.' }),
     };
   }
