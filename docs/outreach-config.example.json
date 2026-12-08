@@ -3,14 +3,14 @@
   "updated": "2026-01-15",
   "model": "claude-sonnet-4-6",
   "store": { "origin": "https://shop.example.com", "allowedLinkHosts": [] },
-  "rules": { "bulkMinimum": 10, "approvalCustomizations": ["potText", "potLogo", "cardDesign"] },
+  "rules": { "bulkMinimum": 12, "approvalCustomizations": ["potLogo", "cardDesign"] },
   "writing": {
     "system": "FICTIONAL OUTREACH GUIDE. Write short, plain emails for a fictional shop.",
     "bannedPhrases": ["fictional-banned-phrase", "synergy"],
-    "wordTargets": { "intro": [80, 130], "followup": [50, 100] }
+    "wordTargets": { "intro": [70, 120], "followup": [45, 95] }
   },
   "stages": {
-    "intro": { "interval": "Initial outreach", "instructions": "FICTIONAL INTRO STAGE TEXT." },
+    "intro": { "interval": "First fictional touchpoint", "instructions": "FICTIONAL INTRO STAGE TEXT." },
     "mockup": {
       "interval": "A few days after email 1",
       "instructions": "FICTIONAL MOCKUP STAGE TEXT.",
@@ -68,7 +68,7 @@
     {
       "id": "cedar-candle", "shopify": { "handle": "example-cedar-candle", "productId": 1002 }, "category": "candles",
       "orderUrl": { "individual": "https://shop.example.com/products/example-cedar-candle" },
-      "bulkEligible": true, "individualEligible": true, "minQuantity": 10,
+      "bulkEligible": true, "individualEligible": true, "minQuantity": 12,
       "customization": {
         "potText": { "bulk": false, "individual": false }, "potLogo": { "bulk": false, "individual": false },
         "cardDesign": { "bulk": true, "individual": false }, "handwrittenMessage": { "bulk": true, "individual": true },
@@ -91,7 +91,7 @@
     },
     {
       "id": "glaze-kit", "shopify": { "handle": "example-glaze-kit", "productId": 1003 }, "label": "Glaze starter kit", "category": "kits",
-      "bulkEligible": true, "individualEligible": false, "minQuantity": 50,
+      "bulkEligible": true, "individualEligible": false, "minQuantity": 48,
       "customization": {
         "potText": { "bulk": false, "individual": false }, "potLogo": { "bulk": false, "individual": false },
         "cardDesign": { "bulk": false, "individual": false }, "handwrittenMessage": { "bulk": false, "individual": false },
