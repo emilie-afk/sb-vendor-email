@@ -3,7 +3,7 @@
 // file only arranges them and the input data. User-supplied text is passed as
 // JSON inside a data block, never as instructions.
 const { giftFacts, CUSTOMIZATION_LABELS, DELIVERY_LABELS, STAGE_LABELS } = require('./outreach-view');
-const { processingFor } = require('./outreach-config');
+const { processingFor, wordTarget } = require('./outreach-config');
 
 // Keep data blocks closed: user text cannot produce "<" inside them.
 const asData = (o) => JSON.stringify(o, null, 2).replace(/</g, '\\u003c');
@@ -42,7 +42,6 @@ function describeProcessing(p) {
 
 function buildPrompt(config, catalog, req) {
   const { input, images, noImageMode, stages, drafts } = req;
-  const wt = config.writing.wordTargets;
 
   const stageBlocks = stages.map((s) => {
     const n = images[s].length;
@@ -50,7 +49,7 @@ function buildPrompt(config, catalog, req) {
     if (s === 'mockup' && n === 0) parts.push(noImageMode === 'placeholder' ? config.stages.mockup.noImagePlaceholder : config.stages.mockup.noImageOffer);
     if (s === 'ordering' && input.audience.orderingInstructions) parts.push(input.audience.orderingInstructions);
     parts.push(`Images selected for this email: ${n}.${n ? '' : ' Do not say that an image, mockup or picture is attached, included or shown.'}`);
-    parts.push(`Length: about ${s === 'intro' ? wt.intro.join('-') : wt.followup.join('-')} words, excluding the signature.`);
+    parts.push(`Length: about ${wordTarget(config, s).join('-')} words, excluding the signature.`);
     return parts.join('\n');
   });
 

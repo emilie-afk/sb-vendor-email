@@ -468,3 +468,18 @@ test('the real Netlify Blobs path loads the configuration in this function style
     globalThis.fetch = realFetch;
   }
 });
+
+test('word targets can be set per stage; followup is the fallback', async () => {
+  const c = H.config();
+  c.writing.wordTargets = { intro: [60, 100], followup: [40, 90], mockup: [40, 80] };
+  assert.deepEqual(cfgMod.validateConfig(c), []);
+  const { h, m } = gen({ config: c, model: H.model({ bodies: { mockup: 'Hi there,\n\n' + 'word '.repeat(70), ordering: 'Hi there,\n\n' + 'word '.repeat(70) } }) });
+  const out = body(await h(H.post({ password: 'fictional-pass', mode: 'sequence', form: H.bulkForm() })));
+  const u = JSON.parse(m.calls[0].body).messages[0].content;
+  assert.match(u, /\[intro\][\s\S]*Length: about 60-100 words/);
+  assert.match(u, /\[mockup\][\s\S]*Length: about 40-80 words/);
+  assert.match(u, /\[ordering\][\s\S]*Length: about 40-90 words/);   // falls back to followup
+  assert.ok(!out.emails[1].warnings.some((w) => /^Length/.test(w)));  // 72 words is within 40-80 (+20%)
+  const bad = H.config(); bad.writing.wordTargets.ordering = [90, 50];
+  assert.ok(cfgMod.validateConfig(bad).includes('writing.wordTargets.ordering'));
+});
