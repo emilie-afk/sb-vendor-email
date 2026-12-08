@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "updated": "2026-01-15",
+  "model": "claude-sonnet-4-6",
+  "store": { "origin": "https://shop.example.com", "allowedLinkHosts": [] },
+  "rules": { "bulkMinimum": 10, "approvalCustomizations": ["potText", "potLogo", "cardDesign"] },
+  "writing": {
+    "system": "FICTIONAL OUTREACH GUIDE. Write short, plain emails for a fictional shop.",
+    "bannedPhrases": ["fictional-banned-phrase", "synergy"],
+    "wordTargets": { "intro": [80, 130], "followup": [50, 100] }
+  },
+  "stages": {
+    "intro": { "interval": "Initial outreach", "instructions": "FICTIONAL INTRO STAGE TEXT." },
+    "mockup": {
+      "interval": "A few days after email 1",
+      "instructions": "FICTIONAL MOCKUP STAGE TEXT.",
+      "noImageOffer": "FICTIONAL NO-IMAGE OFFER TEXT.",
+      "noImagePlaceholder": "FICTIONAL NO-IMAGE PLACEHOLDER TEXT."
+    },
+    "ordering": { "interval": "About a week after email 2", "instructions": "FICTIONAL ORDERING STAGE TEXT." }
+  },
+  "categories": [
+    { "id": "mugs", "label": "Mugs" },
+    { "id": "candles", "label": "Candles" },
+    { "id": "kits", "label": "Craft kits" }
+  ],
+  "audiences": [
+    {
+      "id": "book-clubs", "label": "Book clubs", "orderType": "bulk", "categories": ["mugs", "candles"],
+      "occasions": [{ "id": "season-start", "label": "Season start" }, { "id": "anniversary", "label": "Club anniversary" }],
+      "instructions": "FICTIONAL AUDIENCE TEXT FOR BOOK CLUBS.",
+      "staffNote": "Fictional note shown to signed-in staff.",
+      "confirmations": [{ "id": "not-a-library", "label": "This club is not run by a public library (fictional rule)." }]
+    },
+    {
+      "id": "pottery-studios", "label": "Pottery studios", "orderType": "bulk", "categories": ["kits"],
+      "occasions": [{ "id": "open-house", "label": "Open house" }],
+      "instructions": "FICTIONAL AUDIENCE TEXT FOR STUDIOS.",
+      "orderingInstructions": "FICTIONAL SOURCING CONVERSATION TEXT."
+    },
+    {
+      "id": "bakeries", "label": "Neighborhood bakeries", "orderType": "individual", "categories": ["candles", "mugs"],
+      "occasions": [{ "id": "regular-customer", "label": "Regular customer thank-you" }],
+      "instructions": "FICTIONAL AUDIENCE TEXT FOR BAKERIES."
+    }
+  ],
+  "gifts": [
+    {
+      "id": "speckled-mug", "shopify": { "handle": "example-speckled-mug", "productId": 1001 }, "category": "mugs",
+      "orderUrl": "https://shop.example.com/pages/example-quotes", "imageCount": 2,
+      "bulkEligible": true, "individualEligible": false, "minQuantity": 24,
+      "customization": {
+        "potText": { "bulk": true, "individual": false }, "potLogo": { "bulk": true, "individual": false },
+        "cardDesign": { "bulk": false, "individual": false }, "handwrittenMessage": { "bulk": false, "individual": false },
+        "brandedCareCard": { "bulk": false, "individual": false }
+      },
+      "delivery": {
+        "oneLocation": { "bulk": true, "individual": false }, "multipleAddresses": { "bulk": false, "individual": false },
+        "individualRecipient": { "bulk": false, "individual": false }
+      },
+      "orderingSteps": { "bulk": ["Choose the mug and quantity", "Send the approved text or logo", "Share one delivery address", "Confirm the quote"] },
+      "processing": { "type": "processing_time", "text": "About 2 weeks before shipping (fictional)" },
+      "price": { "text": "From $12 per mug (fictional)" },
+      "claims": ["Glazed stoneware (fictional)"],
+      "restrictions": ["FICTIONAL RESTRICTION: do not say dishwasher safe."],
+      "lastChecked": "2026-01-10"
+    },
+    {
+      "id": "cedar-candle", "shopify": { "handle": "example-cedar-candle", "productId": 1002 }, "category": "candles",
+      "orderUrl": { "individual": "https://shop.example.com/products/example-cedar-candle" },
+      "bulkEligible": true, "individualEligible": true, "minQuantity": 10,
+      "customization": {
+        "potText": { "bulk": false, "individual": false }, "potLogo": { "bulk": false, "individual": false },
+        "cardDesign": { "bulk": true, "individual": false }, "handwrittenMessage": { "bulk": true, "individual": true },
+        "brandedCareCard": { "bulk": false, "individual": false }
+      },
+      "delivery": {
+        "oneLocation": { "bulk": true, "individual": false }, "multipleAddresses": { "bulk": true, "individual": false },
+        "individualRecipient": { "bulk": true, "individual": true }
+      },
+      "orderingSteps": {
+        "bulk": ["Choose the candle and quantity", "Send the card message", "Send the recipient list", "Confirm the quote"],
+        "individual": ["Choose the candle", "Add the recipient address and message", "Place the order when needed"]
+      },
+      "processing": { "type": "processing_time", "text": "FICTIONAL STANDARD PROCESSING 3-5 days" },
+      "processingWithApproval": { "type": "processing_time", "text": "FICTIONAL APPROVAL PROCESSING starts after mockup approval" },
+      "price": { "source": "shopify" },
+      "claims": ["Hand-poured (fictional)"],
+      "restrictions": [],
+      "lastChecked": "2026-01-10"
+    },
+    {
+      "id": "glaze-kit", "shopify": { "handle": "example-glaze-kit", "productId": 1003 }, "label": "Glaze starter kit", "category": "kits",
+      "bulkEligible": true, "individualEligible": false, "minQuantity": 50,
+      "customization": {
+        "potText": { "bulk": false, "individual": false }, "potLogo": { "bulk": false, "individual": false },
+        "cardDesign": { "bulk": false, "individual": false }, "handwrittenMessage": { "bulk": false, "individual": false },
+        "brandedCareCard": { "bulk": false, "individual": false }
+      },
+      "delivery": {
+        "oneLocation": { "bulk": true, "individual": false }, "multipleAddresses": { "bulk": false, "individual": false },
+        "individualRecipient": { "bulk": false, "individual": false }
+      },
+      "orderingSteps": { "bulk": ["Tell us the quantity and date", "We confirm sourcing and a quote"] },
+      "claims": [], "restrictions": [], "lastChecked": "2026-01-10"
+    },
+    {
+      "id": "mini-mug", "shopify": { "handle": "example-mini-mug", "productId": 1004 }, "category": "mugs",
+      "orderUrl": "https://shop.example.com/products/example-mini-mug",
+      "bulkEligible": false, "individualEligible": true,
+      "customization": {
+        "potText": { "bulk": false, "individual": false }, "potLogo": { "bulk": false, "individual": false },
+        "cardDesign": { "bulk": false, "individual": false }, "handwrittenMessage": { "bulk": false, "individual": true },
+        "brandedCareCard": { "bulk": false, "individual": false }
+      },
+      "delivery": {
+        "oneLocation": { "bulk": false, "individual": false }, "multipleAddresses": { "bulk": false, "individual": false },
+        "individualRecipient": { "bulk": false, "individual": true }
+      },
+      "orderingSteps": { "individual": ["Choose the mug", "Add the recipient address and message", "Place the order when needed"] },
+      "claims": [], "restrictions": [], "lastChecked": "2026-01-10"
+    }
+  ]
+}

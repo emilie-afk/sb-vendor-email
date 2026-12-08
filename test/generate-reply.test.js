@@ -50,6 +50,8 @@ test('drafting workflow: auth ping, draft reply, nothing sent anywhere else', as
   assert.equal(m.calls.length, 1);
   assert.ok(JSON.parse(m.calls[0].body).messages[0].content.includes('confirm ship date'));
   assert.ok(!r.body.includes('test-key-not-real'));
+  assert.deepEqual(JSON.parse((await h(post({ password: 'fictional-pass', authOnly: true }))).body), { ok: true });
+  assert.equal(r.headers['Cache-Control'], 'no-store');
 });
 
 test('vendor correspondence never reaches logs or error responses', async () => {
@@ -74,7 +76,8 @@ test('input bounds', async () => {
 });
 
 test('page offers drafting and copying only (no sending), keeps password in memory', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const pub = path.join(__dirname, '..', 'public');
+  const html = ['index.html', 'js/app.js', 'js/outreach.js', 'js/core.js'].map((f) => fs.readFileSync(path.join(pub, f), 'utf8')).join('\n');
   assert.ok(!/mailto:|sendMail|send-email|localStorage|sessionStorage/i.test(html));
   assert.ok(/navigator\.clipboard\.writeText/.test(html));
 });

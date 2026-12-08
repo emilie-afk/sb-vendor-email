@@ -1,4 +1,7 @@
 [build]
+  # Only this folder is published. Tests, docs, scripts and any private
+  # configuration files are never served.
+  publish = "public"
   functions = "netlify/functions"
 
 [context.production.environment]
@@ -12,3 +15,5 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://cdn.shopify.com; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
