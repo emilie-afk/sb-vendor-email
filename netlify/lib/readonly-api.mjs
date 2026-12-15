@@ -50,7 +50,14 @@ export function enabledDatasets(datasets, env) {
 }
 
 const enc = new TextEncoder();
-async function sha256(s) { return new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', enc.encode(s))); }
+// Web Crypto: global in Node 20+, Workers and browsers. Node 18 has it only as node:crypto's webcrypto, so fall back
+// to that. The specifier is built at run time so Worker bundlers never try to include a Node module.
+let webCrypto = globalThis.crypto && globalThis.crypto.subtle ? globalThis.crypto : null;
+async function cryptoApi() {
+  if (!webCrypto) webCrypto = (await import('node:' + 'crypto')).webcrypto;
+  return webCrypto;
+}
+async function sha256(s) { return new Uint8Array(await (await cryptoApi()).subtle.digest('SHA-256', enc.encode(s))); }
 /** Constant-time comparison of two strings (hashed first, so lengths never leak). */
 export async function safeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
@@ -62,7 +69,11 @@ export async function safeEqual(a, b) {
 const hex = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, '0')).join('');
 /** Non-secret key identifier (for rotation checks): 16 hex characters of SHA-256 over a fixed prefix and the key. */
 export async function keyId(token) { return hex(await sha256('sb-readonly-key-id:' + token)).slice(0, 16); }
-const ref = () => hex(globalThis.crypto.getRandomValues(new Uint8Array(6)));
+const ref = () => {
+  const b = new Uint8Array(6);
+  if (webCrypto) webCrypto.getRandomValues(b); else for (let i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256); // only a log/support reference
+  return hex(b);
+};
 
 const getEnv = (env, k) => { const v = env && typeof env.get === 'function' ? env.get(k) : env ? env[k] : undefined; return typeof v === 'string' ? v : ''; };
 
@@ -180,6 +191,7 @@ export function createReadonlyApi({ app, datasets, otherSecrets = [], timeoutMs 
   let inFlight = 0; // source reads still running on this instance, including ones a timeout has abandoned
 
   return async function handle(req, env = (typeof process !== 'undefined' ? process.env : {})) {
+    try { await cryptoApi(); } catch { /* no Web Crypto at all: token checks fail closed below */ }
     const url = new URL(req.url);
     const head = req.method === 'HEAD';
     const now = Date.now();
