@@ -151,3 +151,17 @@ test('a source that rejects with an AbortError is reported as a timeout', async 
   const r = await get(h, BASE_PATH + '/datasets/f');
   assert.equal(r.status, 504); assert.equal((await body(r)).error.code, 'source_timeout');
 });
+
+test('works where Web Crypto is not a global (Node 18): falls back to node:crypto', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const core = new URL('../netlify/lib/readonly-api.mjs', import.meta.url).href;
+  const script = `
+    Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true });
+    const { createReadonlyApi } = await import(${JSON.stringify(core)});
+    const h = createReadonlyApi({ app: { id: 'x', name: 'X', url: 'https://e.test' }, log: () => {}, datasets: { d: { description: 'd', list: async () => ({ data: [1] }) } } });
+    const T = 'synthetic-token-' + 'a'.repeat(32), env = { READONLY_API_ENABLED: 'true', READONLY_API_TOKEN: T };
+    const s = async (h2, e) => (await h(new Request('https://e.test/api/readonly/v1/datasets/d', { headers: h2 }), e)).status;
+    console.log([await s({}, {}), await s({}, env), await s({ authorization: 'Bearer ' + T }, env), await s({ authorization: 'Bearer x' + T }, env)].join(','));`;
+  const out = execFileSync(process.execPath, ['--input-type=module', '-e', script]).toString().trim();
+  assert.equal(out, '503,401,200,401');
+});
